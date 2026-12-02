@@ -1,105 +1,75 @@
 
-# Inventario de corpus paralelos
+# Inventario de corpus OPUS
 
 ## 1. Objetivo
 
-Documentar los corpus paralelos disponibles para entrenar y evaluar el traductor multilingüe entre español (es), coreano (ko), japonés (ja) e hindi (hi).
+Registrar los corpus paralelos disponibles para los pares de idiomas español-coreano (es-ko), español-japonés (es-ja) y español-hindi (es-hi), que se utilizarán en el proyecto de traducción multilingüe.
 
-Los conteos registrados inicialmente corresponden a cifras consultadas en OPUS y son preliminares. Deberán verificarse mediante la descarga de los archivos Moses y el conteo de líneas de ambos idiomas.
+Los conteos se obtuvieron mediante consultas a la API de OPUS, utilizando el preprocesamiento Moses.
 
-## 2. Corpus identificados
+## 2. Corpus consultados y selección preliminar
 
-| Corpus | Versión | Par lingüístico | Pares reportados (aprox.) | Enlace de descarga | Estado |
+| Corpus | Versión | Par de idiomas | Pares alineados (OPUS) | Decisión | Enlace Moses |
 |---|---|---|---:|---|---|
-| TED2020 | v1 | es-ko | 357,000 | [Moses es-ko](https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-ko.txt.zip) | Seleccionado |
-| TED2020 | v1 | es-ja | 367,000 | [Moses es-ja](https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-ja.txt.zip) | Seleccionado |
-| TED2020 | v1 | es-hi | 46,000 | [Moses es-hi](https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-hi.txt.zip) | Seleccionado |
-| QED | v2.0a | es-ko | 355,000 | Pendiente de verificar | Opcional |
-| QED | v2.0a | es-ja | 344,000 | Pendiente de verificar | Opcional |
-| QED | v2.0a | es-hi | 7,600 | Pendiente de verificar | Seleccionado como complemento |
-| Tatoeba | v2026-07-08 | es-ko | 957 | Pendiente de verificar | Referencia / mini-test |
-| Tatoeba | v2026-07-08 | es-ja | 35,000 | Pendiente de verificar | Complemento por revisar |
-| Tatoeba | v2026-07-08 | es-hi | 34 | No aplica | Descartado por volumen |
-| WikiMatrix | v1 | es-hi | 76,000 | Pendiente de verificar | Candidato sujeto a revisión |
-| OpenSubtitles | v2024 | es-hi | 2,000,000 | Pendiente de verificar | No seleccionado inicialmente |
+| TED2020 | v1 | es-ko | 396,297 | Base | https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-ko.txt.zip |
+| TED2020 | v1 | es-ja | 364,477 | Base | https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-ja.txt.zip |
+| TED2020 | v1 | es-hi | 46,600 | Base | https://object.pouta.csc.fi/OPUS-TED2020/v1/moses/es-hi.txt.zip |
+| QED | v2.0a | es-hi | 7,634 | Complemento opcional | [Agregar enlace] |
+| Tatoeba | v2026-07-08 | es-ja | 35,443 | Complemento | [Agregar enlace] |
+| WikiMatrix | v1 | es-hi | 71,867 | Candidato para ampliar datos | [Agregar enlace] |
 
-## 3. Selección preliminar
+## 3. Información adicional de los registros OPUS
 
-### Corpus principales
+Los siguientes datos corresponden a los campos `source_tokens`, `target_tokens` e `id` devueltos por la API.
 
-- **TED2020:** corpus principal para los pares es-ko, es-ja y es-hi.
-- **QED:** complemento para es-hi, debido a la menor disponibilidad de datos en este par.
-
-### Corpus complementarios
-
-- **Tatoeba:** posible complemento para es-ja. Para es-ko se conserva únicamente como referencia debido a su volumen reducido.
-- **WikiMatrix:** candidato para ampliar es-hi. Su incorporación dependerá de una revisión de calidad de las alineaciones.
-
-### Corpus no seleccionados inicialmente
-
-- **OpenSubtitles:** no se incorporará en la primera etapa debido al posible ruido y a las diferencias de dominio del corpus.
-- **Tatoeba es-hi:** descartado por su volumen insuficiente.
-
-## 4. Consideraciones sobre los conteos
-
-Los números de la tabla son estimaciones preliminares obtenidas de la información consultada en OPUS. No representan todavía el número definitivo de pares útiles para entrenamiento.
-
-Para verificar los conteos se deberá:
-
-1. Descargar los archivos Moses correspondientes a cada corpus y par lingüístico.
-2. Contar las líneas de los archivos de origen y destino.
-3. Comprobar que ambos archivos tengan el mismo número de líneas.
-4. Identificar archivos incompletos, líneas vacías y posibles problemas de alineación.
-5. Detectar y eliminar duplicados durante la etapa de limpieza.
-6. Registrar el número final de pares válidos después del procesamiento.
-
-El conteo de líneas verificadas no debe confundirse con el conteo de pares únicos y limpios.
-
-## 5. Criterios de calidad
-
-Los corpus seleccionados deberán pasar por una revisión técnica y lingüística automatizada que contemple:
-
-- Integridad y alineación de los archivos.
-- Detección de líneas vacías y duplicadas.
-- Detección de posibles pares idénticos entre origen y destino.
-- Verificación de caracteres y alfabetos esperados para cada idioma.
-- Detección de posibles errores de segmentación.
-- Revisión de correspondencia semántica mediante herramientas multilingües.
-- Revisión humana de muestras cuando sea posible.
-
-La validación automática no garantiza que una traducción sea correcta. Los casos sospechosos deberán marcarse para revisión y no eliminarse automáticamente sin evaluación.
-
-## 6. Estado de verificación
-
-| Corpus | Par | Conteo OPUS | Conteo descargado | Conteo limpio |
+| Corpus | Par | Tokens en español | Tokens en idioma destino | ID OPUS |
 |---|---|---:|---:|---:|
-| TED2020 | es-ko | 357,000 | Pendiente | Pendiente |
-| TED2020 | es-ja | 367,000 | Pendiente | Pendiente |
-| TED2020 | es-hi | 46,000 | Pendiente | Pendiente |
-| QED | es-hi | 7,600 | Pendiente | Pendiente |
-| Tatoeba | es-ja | 35,000 | Pendiente | Pendiente |
-| WikiMatrix | es-hi | 76,000 | Pendiente | Pendiente |
+| TED2020 | es-ko | 6,521,022 | 4,626,347 | 446343 |
+| TED2020 | es-ja | 6,005,356 | 1,247,659 | 446338 |
+| TED2020 | es-hi | 722,749 | 822,996 | 446327 |
+| QED | es-hi | 228,791 | 1,156,365 | 336543 |
+| Tatoeba | es-ja | 233,168 | 35,555 | 709765 |
+| WikiMatrix | es-hi | 982,075 | 1,083,891 | 559604 |
 
-## 7. Fuentes
+## 4. Decisiones preliminares
 
-- OPUS: https://opus.nlpl.eu/
-- TED2020: https://opus.nlpl.eu/TED2020/
-- QED: https://opus.nlpl.eu/QED/
-- Tatoeba: https://opus.nlpl.eu/Tatoeba/
-- WikiMatrix: https://opus.nlpl.eu/WikiMatrix/
-- OpenSubtitles: https://opus.nlpl.eu/OpenSubtitles/
+- **TED2020:** se selecciona como corpus base para los tres pares de idiomas debido a su disponibilidad de datos y a que permite trabajar con una fuente común.
+- **QED es-hi:** se conserva como complemento opcional. Su volumen es reducido, por lo que su incorporación dependerá de la calidad de los datos.
+- **Tatoeba es-ja:** se conserva como complemento para ampliar los ejemplos en japonés.
+- **WikiMatrix es-hi:** se considera candidato para ampliar el conjunto de hindi. Su incorporación dependerá de la calidad de sus alineaciones y de los resultados de limpieza.
 
-## 8. Pendientes
+## 5. Consideraciones sobre los conteos
 
-- [ ] Verificar los conteos reales mediante archivos Moses.
-- [ ] Confirmar las versiones y enlaces de descarga.
-- [ ] Revisar muestras de calidad de cada par lingüístico.
-- [ ] Determinar si se incorpora WikiMatrix para es-hi.
-- [ ] Registrar conteos después de la limpieza.
-- [ ] Actualizar este documento con los resultados definitivos.
+- `alignment_pairs` representa la cantidad de pares alineados reportados por OPUS.
+- Estos conteos no garantizan que todos los pares sean únicos, correctos o útiles para el entrenamiento.
+- No se deben sumar directamente los conteos de distintos corpus, ya que pueden existir duplicados.
+- La cantidad real de pares disponibles se comprobará después de descargar los archivos Moses.
+- Se verificará que los archivos de origen y destino tengan el mismo número de líneas.
+- Posteriormente se eliminarán duplicados, segmentos vacíos, pares idénticos y ejemplos que no cumplan los criterios de limpieza.
+- Los corpus complementarios se incorporarán únicamente si aportan datos útiles después de la limpieza.
 
----
+## 6. Estado de la actividad
 
-**Responsable:** Rol 1 – Datos  
-**Proyecto:** Traductor multilingüe español, coreano, japonés e hindi  
-**Última actualización:** 30 de noviembre de 2026
+| Actividad | Estado |
+|---|---|
+| Consulta de TED2020 es-ko | Completada |
+| Consulta de TED2020 es-ja | Completada |
+| Consulta de TED2020 es-hi | Completada |
+| Consulta de QED es-hi | Completada |
+| Consulta de Tatoeba es-ja | Completada |
+| Consulta de WikiMatrix es-hi | Completada |
+| Registro de conteos OPUS | Completado |
+| Completar enlaces Moses pendientes | Pendiente |
+| Descargar archivos Moses | Pendiente (Día 2) |
+| Verificar conteo real de líneas | Pendiente (Día 2) |
+| Limpieza y deduplicación | Pendiente (Día 3) |
+
+## 7. Fuente
+
+OPUS - Open Parallel Corpus:
+https://opus.nlpl.eu/
+
+API utilizada:
+https://opus.nlpl.eu/opusapi/
+
+**Nota:** Este inventario contiene los conteos reportados por OPUS al momento de la consulta (30 de noviembre de 2026). Las cantidades finales del proyecto se determinarán después de la descarga, validación, limpieza y deduplicación de los archivos.
