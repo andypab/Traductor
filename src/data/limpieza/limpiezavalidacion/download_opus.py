@@ -5,7 +5,7 @@ from zipfile import ZipFile
 import shutil
 
 # Directorio raíz del repositorio
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 RAW_DIR = ROOT / "data" / "raw"
 
 # Corpus seleccionados y sus enlaces de descarga

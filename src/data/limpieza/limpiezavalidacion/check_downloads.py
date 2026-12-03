@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 RAW_DIR = ROOT / "data" / "raw"
 
 CORPORA = [
