@@ -1,0 +1,14 @@
+# Entornos virtuales
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Archivos de datos originales y procesados
+data/raw/
+data/processed/
+
+# Archivos temporales y respaldos
+*.bak
+.DS_Store
+.ipynb_checkpoints/
