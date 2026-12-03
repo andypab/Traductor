@@ -247,6 +247,89 @@ Se completó la limpieza, auditoría, integración y preparación del conjunto m
 
 **Estado del día:** Completado.
 
+python - <<'PY'
+from pathlib import Path
+
+ruta = Path("docs/bitacora_rol1.md")
+contenido = ruta.read_text(encoding="utf-8")
+
+contenido = contenido.replace(
+    "| Día 3 | Limpieza y preparación de datos | Pendiente |",
+    "| Día 3 | Limpieza y preparación de datos | Completado |"
+)
+
+contenido = contenido.replace(
+    "| Día 2 | Descarga y verificación de corpus | Completado |\n| Día 3 | Limpieza y preparación de datos | Completado |",
+    "| Día 2 | Descarga y verificación de corpus | Completado |\n"
+    "| Día 3 | Limpieza y preparación de datos | Completado |\n"
+    "| Día 4 | Entrega y documentación del dataset | En proceso |"
+)
+
+seccion = """
+
+# Día 4. Entrega y documentación del dataset
+
+## 1. Generación de estadísticas
+
+Se desarrolló el script `src/data/pivote/generate_data_stats.py` para analizar las particiones de entrenamiento, validación y prueba del conjunto multilingüe.
+
+El análisis confirmó un total de **2,415,742 registros**, distribuidos en las 12 direcciones de traducción.
+
+Se generó el archivo `data/DATA_STATS.md`, que contiene:
+
+- Distribución de registros por dirección y partición.
+- Longitud promedio de origen y destino por dirección.
+- Diez ejemplos de traducción por cada dirección, para un total de 120 ejemplos.
+
+Las longitudes se estimaron contando segmentos separados por espacios. Esta medida no equivale necesariamente al número de palabras lingüísticas en japonés y coreano.
+
+## 2. Entrega de los datos
+
+Se subieron las tres particiones finales a una carpeta compartida de Google Drive:
+
+- `train.jsonl`: conjunto de entrenamiento (aproximadamente 879 MB).
+- `val.jsonl`: conjunto de validación (aproximadamente 9.1 MB).
+- `test.jsonl`: conjunto de prueba (aproximadamente 9.0 MB).
+
+**Carpeta compartida:** https://drive.google.com/drive/folders/1gfL7Wocl9nkHaA4j0jDf4zN67W85gzmy
+
+La carpeta está destinada a facilitar el acceso del equipo a los datos necesarios para el entrenamiento y la evaluación del traductor.
+
+## 3. Configuración de acceso
+
+Se creó el archivo `config.yaml` en la raíz del repositorio para documentar las rutas locales de las particiones y la ubicación del dataset en Google Drive.
+
+Las rutas locales registradas son:
+
+- `data/processed/train.jsonl`
+- `data/processed/val.jsonl`
+- `data/processed/test.jsonl`
+
+También se registraron el proveedor de almacenamiento, el identificador de la carpeta compartida y los nombres de los archivos.
+
+La configuración documenta la ubicación de los archivos, pero cada integrante debe descargar o sincronizar las particiones en su entorno local para utilizar las rutas indicadas.
+
+## 4. Archivos generados
+
+- `src/data/pivote/generate_data_stats.py`: script de generación de estadísticas.
+- `data/DATA_STATS.md`: reporte estadístico del dataset.
+- `config.yaml`: configuración de rutas y almacenamiento.
+
+## Resultados del día
+
+Se completó la preparación de los entregables de datos para el equipo. Las tres particiones fueron subidas a Google Drive y se generó la documentación estadística correspondiente.
+
+**Estado de preparación del Día 4:** Completado.
+
+**Pendiente de cierre:** integrar los cambios mediante Pull Request hacia la rama `main`.
+"""
+
+contenido = contenido.rstrip() + seccion + "\n"
+ruta.write_text(contenido, encoding="utf-8")
+
+print("Bitácora actualizada correctamente.")
+PY
+
 # Resumen del avance
 
 | Día | Actividad principal | Estado |

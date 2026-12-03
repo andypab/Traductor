@@ -1,0 +1,17 @@
+# Configuración de acceso al dataset multilingüe
+
+data:
+  train: data/processed/train.jsonl
+  val: data/processed/val.jsonl
+  test: data/processed/test.jsonl
+
+storage:
+  provider: google_drive
+  folder_name: dataset_multilingue
+  folder_id: 1gfL7Wocl9nkHaA4j0jDf4zN67W85gzmy
+  folder_url: https://drive.google.com/drive/folders/1gfL7Wocl9nkHaA4j0jDf4zN67W85gzmy
+
+  files:
+    train: train.jsonl
+    val: val.jsonl
+    test: test.jsonl
