@@ -1,0 +1,81 @@
+id,categoria,frase_es,notas
+1,saludos,"Hola, ¿cómo estás hoy?",Saludo cotidiano informal
+2,saludos,"Buenos días, mucho gusto en conocerlo.",Saludo formal con usted
+3,saludos,"Buenas noches, que descanses bien.",Despedida nocturna informal
+4,saludos,"¡Tanto tiempo sin verte! ¿Qué ha sido de tu vida?",Saludo afectuoso coloquial
+5,saludos,"Bienvenido a nuestra oficina, por favor tome asiento.",Saludo formal corporativo
+6,saludos,"Hasta mañana, nos vemos en la reunión.",Despedida neutral
+7,saludos,"Muchas gracias por su amable atención.",Agradecimiento formal
+8,saludos,"Disculpa la molestia, ¿tienes un minuto?",Apertura cortés informal
+9,preguntas,"¿Dónde queda la estación de tren más cercana?",Pregunta de ubicación
+10,preguntas,"¿A qué hora sale el último autobús hacia el centro?",Pregunta de horario
+11,preguntas,"¿Podrías explicarme otra vez cómo funciona este programa?",Petición educada en condicional
+12,preguntas,"¿Por qué no viniste a la clase de ayer?",Pregunta en pasado
+13,preguntas,"¿Cuánto cuesta este boleto de ida y vuelta?",Pregunta de precio con término compuesto
+14,preguntas,"¿Quién se encargará de revisar el informe final?",Pregunta de responsable en futuro
+15,preguntas,"¿Prefieres tomar café caliente o té verde?",Pregunta disyuntiva
+16,preguntas,"¿Sabes si va a llover esta tarde?",Pregunta indirecta sobre el clima
+17,negaciones,"No entendí nada de lo que dijo el profesor.",Doble negación en español
+18,negaciones,"Nunca he viajado fuera de mi país.",Adverbio de negación con pretérito perfecto
+19,negaciones,"No creo que sea una buena idea salir sin abrigo.",Negación con subjuntivo
+20,negaciones,"Nadie respondió el teléfono durante toda la mañana.",Pronombre negativo
+21,negaciones,"Tampoco me gusta esperar demasiado tiempo en la fila.",Negación aditiva
+22,negaciones,"Este medicamento no debe tomarse con el estómago vacío.",Negación en instrucción importante
+23,negaciones,"No tengo suficiente dinero para comprar esa computadora.",Negación de cantidad
+24,negaciones,"Ella no solo habla español, sino también japonés.",Negación correlativa (no solo... sino también)
+25,numeros_y_fechas,"La reunión será el 15 de marzo de 2026 a las 14:30.",Fecha completa y hora en formato 24h
+26,numeros_y_fechas,"El vuelo cuesta 450 dólares y dura 12 horas.",Dos cantidades numéricas con unidades
+27,numeros_y_fechas,"Necesitamos 3 kilos de manzanas y 2 litros de leche.",Números pequeños con unidades de medida
+28,numeros_y_fechas,"El edificio tiene 24 pisos y se construyó en 1998.",Cantidad y año
+29,numeros_y_fechas,"La temperatura bajó a -5 grados durante la madrugada.",Número negativo
+30,numeros_y_fechas,"El descuento del 35% aplica solo hasta el 30 de noviembre.",Porcentaje y fecha límite
+31,numeros_y_fechas,"Mi número de asiento es el 18B en el vagón 4.",Código alfanumérico y número
+32,numeros_y_fechas,"Recorrimos 10.5 kilómetros en menos de 90 minutos.",Número decimal y tiempo
+33,palabras_ambiguas,"Fui al banco a depositar dinero y luego me senté en un banco del parque.",Ambigüedad léxica: banco (institución vs asiento)
+34,palabras_ambiguas,"La llama saltó cerca de la fogata mientras la llama iluminaba la noche.",Ambigüedad léxica: llama (animal vs fuego)
+35,palabras_ambiguas,"Me duele la muñeca derecha después de cargar la caja.",Ambigüedad léxica: muñeca (parte del cuerpo vs juguete)
+36,palabras_ambiguas,"El gato hidráulico está en la cajuela del coche.",Ambigüedad léxica: gato (herramienta vs animal)
+37,palabras_ambiguas,"Traje un traje nuevo para la ceremonia de graduación.",Ambigüedad léxica: traje (verbo vs sustantivo)
+38,palabras_ambiguas,"La sierra está muy fría en invierno, así que lleva ropa abrigada.",Ambigüedad léxica: sierra (montaña vs herramienta)
+39,palabras_ambiguas,"Necesito una carta de recomendación antes de jugar a las cartas.",Ambigüedad léxica: carta (documento vs naipe)
+40,palabras_ambiguas,"El cura recomendó reposo porque todavía no existe una cura rápida.",Ambigüedad léxica: cura (sacerdote vs remedio)
+41,modismos,"Este examen estuvo pan comido para todos nosotros.",Modismo: algo muy fácil
+42,modismos,"Me costó un ojo de la cara arreglar el automóvil.",Modismo: algo muy caro
+43,modismos,"No te metas en camisa de once varas sin necesidad.",Modismo: complicarse la vida innecesariamente
+44,modismos,"Tiró la toalla justo cuando estaba a punto de terminar.",Modismo: rendirse
+45,modismos,"Hoy amanecí con el pie izquierdo y todo salió mal.",Modismo: tener mala suerte desde temprano
+46,modismos,"Siempre va directo al grano en sus presentaciones.",Modismo: hablar sin rodeos
+47,modismos,"Me quedé de piedra cuando escuché esa noticia.",Modismo: quedar muy sorprendido
+48,modismos,"Más vale pájaro en mano que ciento volando.",Refrán tradicional español
+49,registro_formal,"Le agradecería enormemente que revisara el documento adjunto a la brevedad.",Correo formal con usted y subjuntivo
+50,registro_formal,"Lamentamos los inconvenientes ocasionados por la demora en el servicio.",Disculpa institucional formal
+51,registro_formal,"Por medio de la presente, solicito autorización para ausentarme el próximo lunes.",Petición administrativa formal
+52,registro_formal,"Quedo a su entera disposición para cualquier aclaración adicional.",Cierre formal de comunicación
+53,registro_formal,"¿Sería usted tan amable de indicarme dónde se encuentra la dirección general?",Pregunta muy cortés con usted
+54,registro_formal,"Nos complace invitarle a la conferencia inaugural del simposio anual.",Invitación formal
+55,registro_formal,"Se ruega a los asistentes mantener sus teléfonos en silencio durante la sesión.",Aviso formal impersonal
+56,registro_formal,"Agradecemos de antemano su valiosa colaboración en este proyecto.",Agradecimiento formal institucional
+57,registro_informal,"¡Oye, pásame el cargador que se me va a apagar el celular!",Petición coloquial con tuteo
+58,registro_informal,"¿Vamos por unos tacos saliendo de clases o qué onda?",Invitación muy informal
+59,registro_informal,"Qué flojera levantarse tan temprano los lunes, en serio.",Expresión coloquial cotidiana
+60,registro_informal,"Avísame cuando llegues a tu casa para quedarme tranquilo.",Mensaje informal afectuoso
+61,registro_informal,"La película estuvo buenísima, aunque el final me dejó confundido.",Opinión coloquial con superlativo
+62,registro_informal,"Se me olvidó por completo traer las llaves del departamento.",Expresión coloquial de olvido
+63,registro_informal,"No pasa nada, luego lo vemos con calma mañana.",Respuesta relajada informal
+64,registro_informal,"¡Qué padre que por fin conseguiste el trabajo que querías!",Exclamación informal entusiasta
+65,frases_largas,"Aunque el proyecto comenzó con recursos limitados y un calendario muy ajustado, el equipo logró coordinarse diariamente para entregar un prototipo funcional antes de la fecha límite.",Oración subordinada concesiva larga
+66,frases_largas,"Cuando viajas a un país cuyo idioma no dominas, aprender algunas expresiones básicas de cortesía y observar las costumbres locales suele abrir muchas puertas y evitar malentendidos.",Oración compleja con múltiples cláusulas
+67,frases_largas,"El investigador explicó que los modelos multilingües modernos pueden traducir entre decenas de idiomas sin necesidad de pasar por el inglés, aunque su desempeño varía según la cantidad de datos disponibles.",Oración técnica larga sobre NLP
+68,frases_largas,"Si decides estudiar ingeniería o ciencias de la computación, descubrirás que la práctica constante, la lectura de documentación oficial y el trabajo en equipo son tan importantes como la teoría.",Oración condicional larga con enumeración
+69,frases_largas,"Después de caminar durante casi tres horas bajo la lluvia por las calles antiguas del centro histórico, encontramos una pequeña cafetería donde nos sirvieron chocolate caliente y pan recién horneado.",Narrativa descriptiva larga
+70,frases_largas,"La evaluación automática de traducciones resulta útil para comparar modelos rápidamente, pero siempre debe complementarse con revisión humana porque las métricas pueden pasar por alto matices culturales.",Oración argumentativa larga
+71,frases_largas,"Antes de enviar la versión final del informe, cada integrante deberá verificar que los números de las tablas coincidan con los archivos generados y que el código pueda reproducirse sin errores.",Instrucción larga con doble subordinada
+72,frases_largas,"A pesar de que el tren salió con veinte minutos de retraso debido a las fuertes lluvias en la región montañosa, llegamos a tiempo para asistir a la cena de bienvenida con nuestros colegas.",Oración larga con causa y contraste
+73,nombres_propios,"María González viajará de Ciudad de México a Tokio el próximo mes.",Persona y dos ciudades (transliteración)
+74,nombres_propios,"El profesor Hiroshi Tanaka dará una charla en la Universidad Nacional Autónoma de México.",Nombre japonés e institución
+75,nombres_propios,"Mi amiga Ji-eun Kim vive cerca del río Han en Seúl.",Nombre coreano y topónimos
+76,nombres_propios,"Priya Sharma presentó su investigación en Nueva Delhi y luego en Madrid.",Nombre indio y capitales
+77,nombres_propios,"El museo del Prado en España recibe visitantes de Corea del Sur, Japón e India.",Entidad cultural y países del proyecto
+78,nombres_propios,"Carlos y Sofía compraron entradas para el concierto en el Palacio de Bellas Artes.",Nombres propios y recinto cultural
+79,nombres_propios,"La biblioteca central de Kioto conserva manuscritos del siglo diecisiete.",Ciudad japonesa y época histórica
+80,nombres_propios,"Gabriel García Márquez escribió Cien años de soledad en español.",Autor y título de obra literaria
