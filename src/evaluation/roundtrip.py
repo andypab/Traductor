@@ -136,13 +136,80 @@ class FallbackNLLBTranslator:
         return self.tokenizer.batch_decode(generated, skip_special_tokens=True)
 
 
+class FallbackOPUSMTTranslator:
+    """
+    Implementación de respaldo de OPUS-MT compatible con src/translator/opus_mt.py
+    del Rol 2. Cubre únicamente los pares disponibles en Helsinki-NLP: ko->es y ja->es.
+    """
+
+    AVAILABLE_MODELS = {
+        ("ko", "es"): "Helsinki-NLP/opus-mt-ko-es",
+        ("ja", "es"): "Helsinki-NLP/opus-mt-ja-es",
+    }
+
+    def __init__(self, device: Optional[str] = None) -> None:
+        import torch
+
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.models: Dict[tuple[str, str], tuple] = {}
+
+    def _load_model(self, src: str, tgt: str):
+        from transformers import MarianMTModel, MarianTokenizer
+
+        pair = (src, tgt)
+        if pair not in self.AVAILABLE_MODELS:
+            raise ValueError(f"OPUS-MT no tiene un modelo configurado para {src} -> {tgt}.")
+        if pair not in self.models:
+            model_name = self.AVAILABLE_MODELS[pair]
+            tokenizer = MarianTokenizer.from_pretrained(model_name)
+            model = MarianMTModel.from_pretrained(model_name).to(self.device)
+            model.eval()
+            self.models[pair] = (tokenizer, model)
+        return self.models[pair]
+
+    def translate(
+        self,
+        texts: Union[str, Sequence[str]],
+        src: str = "ko",
+        tgt: str = "es",
+        num_beams: int = 4,
+        max_new_tokens: int = 256,
+    ) -> List[str]:
+        import torch
+
+        if isinstance(texts, str):
+            batch = [texts]
+        else:
+            batch = list(texts)
+        if not batch:
+            return []
+        if any(not isinstance(t, str) or not t.strip() for t in batch):
+            raise ValueError("Todos los textos deben ser cadenas no vacías.")
+
+        tokenizer, model = self._load_model(src, tgt)
+        inputs = tokenizer(
+            batch,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+        ).to(self.device)
+
+        with torch.no_grad():
+            generated = model.generate(
+                **inputs,
+                num_beams=num_beams,
+                max_new_tokens=max_new_tokens,
+            )
+        return tokenizer.batch_decode(generated, skip_special_tokens=True)
+
+
 def load_translator(
     backend: str = "nllb",
     model_name: str = "facebook/nllb-200-distilled-600M",
     adapter_path: Optional[str] = None,
 ) -> TranslatorProtocol:
     """
-    Carga el traductor del Rol 2 si está disponible; si no, usa FallbackNLLBTranslator.
+    Carga el traductor del Rol 2 si está disponible; si no, usa los fallbacks locales.
     """
     if backend == "nllb":
         try:
@@ -161,10 +228,20 @@ def load_translator(
             )
 
     if backend == "opus_mt":
-        from src.translator.opus_mt import OpusMTTranslator  # type: ignore
+        try:
+            from src.translator import opus_mt as opus_mod  # type: ignore
 
-        print("[Rol 4] Usando OpusMTTranslator del Rol 2 (src/translator/opus_mt.py).")
-        return OpusMTTranslator()
+            cls = getattr(opus_mod, "OPUSMTTranslator", None) or getattr(
+                opus_mod, "OpusMTTranslator"
+            )
+            print(f"[Rol 4] Usando {cls.__name__} del Rol 2 (src/translator/opus_mt.py).")
+            return cls()
+        except (ImportError, AttributeError):
+            print(
+                "[Rol 4] src/translator/opus_mt.py no encontrado en esta rama; "
+                "usando FallbackOPUSMTTranslator directo."
+            )
+            return FallbackOPUSMTTranslator()
 
     raise ValueError(f"Backend no soportado: {backend!r}. Usa 'nllb' o 'opus_mt'.")
 
@@ -187,6 +264,40 @@ def _translate_in_batches(
     return outputs
 
 
+def _build_roundtrip_rows(
+    ids: Sequence,
+    categorias: Sequence[str],
+    es_texts: Sequence[str],
+    pivot: str,
+    mid_texts: Sequence[str],
+    back_texts: Sequence[str],
+    sim_vuelta_list: Sequence[float],
+    sim_ida_list: Sequence[float],
+) -> List[Dict]:
+    rows: List[Dict] = []
+    for idx in range(len(es_texts)):
+        es_str = str(es_texts[idx])
+        mid_str = str(mid_texts[idx])
+        back_str = str(back_texts[idx])
+        rows.append(
+            {
+                "id": ids[idx],
+                "categoria": categorias[idx],
+                "es": es_str,
+                "pivote": pivot,
+                "ida": mid_str,
+                "vuelta": back_str,
+                "sim_vuelta": round(float(sim_vuelta_list[idx]), 4),
+                "sim_ida": round(float(sim_ida_list[idx]), 4),
+                "chrf": round(compute_chrf(back_str, es_str), 2),
+                "escritura_ok": check_script(mid_str, pivot),
+                "numeros_ok": check_numbers(es_str, back_str),
+                "copia_ok": check_not_copy(es_str, mid_str),
+            }
+        )
+    return rows
+
+
 def run_roundtrip(
     phrases_csv: Union[str, Path],
     translator: TranslatorProtocol,
@@ -207,6 +318,8 @@ def run_roundtrip(
 
     scorer = scorer or LaBSEScorer()
     es_texts = df_in["frase_es"].astype(str).tolist()
+    ids = df_in["id"].tolist()
+    categorias = df_in["categoria"].astype(str).tolist()
     rows: List[Dict] = []
 
     for pivot in pivots:
@@ -224,28 +337,77 @@ def run_roundtrip(
 
         sim_vuelta_list = scorer.similarity_pairs(es_texts, back_texts, batch_size=batch_size)
         sim_ida_list = scorer.similarity_pairs(es_texts, mid_texts, batch_size=batch_size)
-
-        for idx, row in df_in.iterrows():
-            es_str = str(row["frase_es"])
-            mid_str = str(mid_texts[idx])
-            back_str = str(back_texts[idx])
-
-            rows.append(
-                {
-                    "id": row["id"],
-                    "categoria": row["categoria"],
-                    "es": es_str,
-                    "pivote": pivot,
-                    "ida": mid_str,
-                    "vuelta": back_str,
-                    "sim_vuelta": round(float(sim_vuelta_list[idx]), 4),
-                    "sim_ida": round(float(sim_ida_list[idx]), 4),
-                    "chrf": round(compute_chrf(back_str, es_str), 2),
-                    "escritura_ok": check_script(mid_str, pivot),
-                    "numeros_ok": check_numbers(es_str, back_str),
-                    "copia_ok": check_not_copy(es_str, mid_str),
-                }
+        rows.extend(
+            _build_roundtrip_rows(
+                ids, categorias, es_texts, pivot, mid_texts, back_texts, sim_vuelta_list, sim_ida_list
             )
+        )
+
+    df_out = pd.DataFrame(rows, columns=OUTPUT_COLS)
+    output_path = Path(output_csv)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    df_out.to_csv(output_path, index=False, encoding="utf-8")
+    print(f"[Rol 4] Guardado: {output_path} ({len(df_out)} filas)")
+    return df_out
+
+
+def run_backtranslation_from_base(
+    base_roundtrip_csv: Union[str, Path],
+    translator: TranslatorProtocol,
+    output_csv: Union[str, Path],
+    pivots: Sequence[str] = DEFAULT_PIVOTS,
+    num_beams: int = 4,
+    batch_size: int = 16,
+    scorer: Optional[LaBSEScorer] = None,
+) -> pd.DataFrame:
+    """
+    Evalúa la traducción de vuelta (pivote -> es) reutilizando la columna `ida`
+    ya generada en `base_roundtrip_csv`. Útil para backends asimétricos como
+    OPUS-MT que solo disponen de modelos X -> es (ko->es, ja->es).
+    """
+    df_base = pd.read_csv(base_roundtrip_csv)
+    required = ["id", "categoria", "es", "pivote", "ida"]
+    missing = [c for c in required if c not in df_base.columns]
+    if missing:
+        raise ValueError(f"Faltan columnas obligatorias en {base_roundtrip_csv}: {missing}")
+
+    scorer = scorer or LaBSEScorer()
+    rows: List[Dict] = []
+
+    for pivot in pivots:
+        sub = df_base[df_base["pivote"] == pivot].reset_index(drop=True)
+        if sub.empty:
+            continue
+
+        es_texts = sub["es"].astype(str).tolist()
+        mid_texts = sub["ida"].astype(str).tolist()
+        print(f"[Rol 4] Evaluando vuelta desde base: {pivot} -> es ({len(mid_texts)} frases)...")
+        try:
+            back_texts = _translate_in_batches(
+                translator, mid_texts, src=pivot, tgt="es", num_beams=num_beams, batch_size=batch_size
+            )
+        except (KeyError, ValueError, NotImplementedError) as exc:
+            print(f"[Rol 4] Aviso: par {pivot}->es no disponible en este backend ({exc}). Se omite.")
+            continue
+
+        sim_vuelta_list = scorer.similarity_pairs(es_texts, back_texts, batch_size=batch_size)
+        if "sim_ida" in sub.columns and sub["sim_ida"].notna().all():
+            sim_ida_list = sub["sim_ida"].astype(float).tolist()
+        else:
+            sim_ida_list = scorer.similarity_pairs(es_texts, mid_texts, batch_size=batch_size)
+
+        rows.extend(
+            _build_roundtrip_rows(
+                sub["id"].tolist(),
+                sub["categoria"].astype(str).tolist(),
+                es_texts,
+                pivot,
+                mid_texts,
+                back_texts,
+                sim_vuelta_list,
+                sim_ida_list,
+            )
+        )
 
     df_out = pd.DataFrame(rows, columns=OUTPUT_COLS)
     output_path = Path(output_csv)
@@ -359,6 +521,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Opcional (Día 7): ruta a test.jsonl del Rol 1 para calcular chrF directo.",
     )
+    parser.add_argument(
+        "--from-base-csv",
+        default=None,
+        help="Opcional (Día 6 OPUS-MT): ruta a roundtrip_base.csv para traducir solo la vuelta (pivote -> es).",
+    )
     return parser.parse_args()
 
 
@@ -370,14 +537,24 @@ def main() -> None:
         adapter_path=args.adapter_path,
     )
     out_csv = Path(args.output_dir) / f"roundtrip_{args.model_tag}.csv"
-    df = run_roundtrip(
-        phrases_csv=args.phrases,
-        translator=translator,
-        output_csv=out_csv,
-        pivots=args.pivots,
-        num_beams=args.num_beams,
-        batch_size=args.batch_size,
-    )
+    if args.from_base_csv:
+        df = run_backtranslation_from_base(
+            base_roundtrip_csv=args.from_base_csv,
+            translator=translator,
+            output_csv=out_csv,
+            pivots=args.pivots,
+            num_beams=args.num_beams,
+            batch_size=args.batch_size,
+        )
+    else:
+        df = run_roundtrip(
+            phrases_csv=args.phrases,
+            translator=translator,
+            output_csv=out_csv,
+            pivots=args.pivots,
+            num_beams=args.num_beams,
+            batch_size=args.batch_size,
+        )
 
     if args.test_jsonl:
         direct_out = Path(args.output_dir) / f"direct_chrf_{args.model_tag}.json"
@@ -390,12 +567,15 @@ def main() -> None:
         )
 
     if args.generate_report:
-        from src.evaluation.report import generate_full_report
+        if df.empty:
+            print("[Rol 4] Aviso: DataFrame de salida vacío; se omite la generación del reporte.")
+        else:
+            from src.evaluation.report import generate_full_report
 
-        generate_full_report(
-            csv_paths={args.model_tag: out_csv},
-            reports_dir=args.reports_dir,
-        )
+            generate_full_report(
+                csv_paths={args.model_tag: out_csv},
+                reports_dir=args.reports_dir,
+            )
 
 
 if __name__ == "__main__":

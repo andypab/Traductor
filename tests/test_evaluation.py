@@ -11,7 +11,12 @@ from src.evaluation.metrics import (
     check_script,
 )
 from src.evaluation.report import calibrate_threshold, generate_full_report
-from src.evaluation.roundtrip import OUTPUT_COLS, REQUIRED_INPUT_COLS, run_roundtrip
+from src.evaluation.roundtrip import (
+    OUTPUT_COLS,
+    REQUIRED_INPUT_COLS,
+    run_backtranslation_from_base,
+    run_roundtrip,
+)
 
 
 class MockTranslator:
@@ -116,3 +121,83 @@ def test_calibrate_threshold(tmp_path: Path):
     assert 0.80 <= th <= 0.82
     assert acc == 1.0
     assert f1 == 1.0
+
+
+class MockOPUSMTTranslator:
+    """Simula OPUSMTTranslator del Rol 2: solo soporta ko->es y ja->es."""
+
+    SUPPORTED = {("ko", "es"), ("ja", "es")}
+
+    def translate(self, texts, src="ko", tgt="es", num_beams=4):
+        if (src, tgt) not in self.SUPPORTED:
+            raise ValueError(f"OPUS-MT no soporta {src} -> {tgt}")
+        if isinstance(texts, str):
+            texts = [texts]
+        return [f"Traducido ({src}->es): {t}" for t in texts]
+
+
+def test_backtranslation_from_base_opus_mt_mock(tmp_path: Path):
+    base_df = pd.DataFrame(
+        [
+            {
+                "id": 1,
+                "categoria": "saludos",
+                "es": "Hola, ¿cómo estás?",
+                "pivote": "ko",
+                "ida": "안녕하세요",
+                "vuelta": "Hola",
+                "sim_vuelta": 0.90,
+                "sim_ida": 0.88,
+                "chrf": 50.0,
+                "escritura_ok": True,
+                "numeros_ok": True,
+                "copia_ok": True,
+            },
+            {
+                "id": 1,
+                "categoria": "saludos",
+                "es": "Hola, ¿cómo estás?",
+                "pivote": "ja",
+                "ida": "こんにちは",
+                "vuelta": "Hola",
+                "sim_vuelta": 0.90,
+                "sim_ida": 0.87,
+                "chrf": 50.0,
+                "escritura_ok": True,
+                "numeros_ok": True,
+                "copia_ok": True,
+            },
+            {
+                "id": 1,
+                "categoria": "saludos",
+                "es": "Hola, ¿cómo estás?",
+                "pivote": "hi",
+                "ida": "नमस्ते",
+                "vuelta": "Hola",
+                "sim_vuelta": 0.90,
+                "sim_ida": 0.89,
+                "chrf": 50.0,
+                "escritura_ok": True,
+                "numeros_ok": True,
+                "copia_ok": True,
+            },
+        ]
+    )
+    base_csv = tmp_path / "roundtrip_base.csv"
+    base_df.to_csv(base_csv, index=False)
+
+    out_csv = tmp_path / "roundtrip_opus_mt.csv"
+    df_out = run_backtranslation_from_base(
+        base_roundtrip_csv=base_csv,
+        translator=MockOPUSMTTranslator(),
+        output_csv=out_csv,
+        pivots=("ko", "ja", "hi"),
+        scorer=MockLaBSEScorer(),
+    )
+
+    assert out_csv.exists()
+    assert list(df_out.columns) == OUTPUT_COLS
+    assert list(df_out["pivote"]) == ["ko", "ja"]
+    assert len(df_out) == 2
+    assert df_out["escritura_ok"].all()
+    assert df_out["copia_ok"].all()
