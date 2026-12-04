@@ -96,3 +96,26 @@ El motor NLLB se establece como opción predeterminada.
 ### Resultados
 
 La CLI ejecutó correctamente ambos motores desde Google Colab. Se comprobó que una misma interfaz permite seleccionar diferentes modelos y obtener traducciones sin modificar el código fuente.
+## Interfaz gráfica con Gradio
+
+Se desarrolló la interfaz gráfica en `app/gradio_app.py` utilizando la biblioteca Gradio.
+
+### Funcionalidades implementadas
+
+- Selección de idioma de origen y destino.
+- Intercambio de idiomas.
+- Selección del motor NLLB u OPUS-MT.
+- Entrada de texto y visualización de la traducción.
+- Manejo de errores cuando una combinación no está disponible.
+
+### Pruebas realizadas
+
+1. NLLB: español → coreano. Resultado correcto.
+2. OPUS-MT: coreano → español. Resultado correcto.
+3. OPUS-MT: español → coreano. Se mostró un mensaje de error controlado porque no existe un modelo configurado para ese par.
+
+### Resultados
+
+La interfaz se ejecutó correctamente en Google Colab mediante un enlace público de Gradio. Se comprobó la integración de ambos motores y la visualización de sus resultados.
+
+NLLB permite realizar las 12 combinaciones entre los cuatro idiomas. OPUS-MT tiene configurados dos pares: coreano → español y japonés → español.
