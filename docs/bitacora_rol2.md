@@ -149,3 +149,23 @@ Esta funcionalidad utiliza NLLB, ya que permite trabajar con las 12 combinacione
 ### Resultados
 
 Las dos pruebas conservaron el significado general de los textos originales. Se observaron pequeñas variaciones léxicas y de puntuación, lo que demuestra que la traducción de regreso no necesariamente reproduce exactamente el texto inicial.
+## Pruebas automatizadas de las 12 combinaciones
+
+Se creó el archivo `tests/test_12_combinaciones.py` utilizando la biblioteca unittest.
+
+### Validaciones realizadas
+
+- Ejecución de las 12 combinaciones entre español, coreano, japonés e hindi.
+- Verificación de que las traducciones no estén vacías.
+- Comprobación de caracteres correspondientes al sistema de escritura del idioma destino.
+
+### Resultados
+
+Las pruebas se ejecutaron en Google Colab utilizando NLLB-200-600M.
+
+- Pruebas ejecutadas: 12 combinaciones.
+- Resultado: OK.
+- Tiempo de ejecución: 12.779 segundos.
+- No se detectaron traducciones vacías ni errores en las validaciones.
+
+El modelo se cargó una sola vez para realizar todas las pruebas.
