@@ -72,3 +72,27 @@ OPUS-MT tiene únicamente dos direcciones configuradas en esta implementación. 
 - Interfaz CLI.
 - Interfaz Gradio.
 - Pruebas automatizadas de los motores.
+
+## Interfaz de línea de comandos (CLI)
+
+Se implementó la interfaz CLI en `app/cli.py` para ejecutar traducciones desde la terminal.
+
+### Argumentos disponibles
+
+- `--src`: idioma de origen.
+- `--tgt`: idioma de destino.
+- `--text`: texto que se desea traducir.
+- `--engine`: motor de traducción (nllb u opus).
+
+El motor NLLB se establece como opción predeterminada.
+
+### Pruebas realizadas
+
+1. Visualización de la ayuda mediante `--help`.
+2. Traducción español → coreano utilizando NLLB.
+3. Traducción coreano → español utilizando OPUS-MT.
+4. Selección de motores mediante el argumento `--engine`.
+
+### Resultados
+
+La CLI ejecutó correctamente ambos motores desde Google Colab. Se comprobó que una misma interfaz permite seleccionar diferentes modelos y obtener traducciones sin modificar el código fuente.
