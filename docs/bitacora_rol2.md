@@ -119,3 +119,33 @@ Se desarrolló la interfaz gráfica en `app/gradio_app.py` utilizando la bibliot
 La interfaz se ejecutó correctamente en Google Colab mediante un enlace público de Gradio. Se comprobó la integración de ambos motores y la visualización de sus resultados.
 
 NLLB permite realizar las 12 combinaciones entre los cuatro idiomas. OPUS-MT tiene configurados dos pares: coreano → español y japonés → español.
+## Traducción de ida y vuelta (Round-trip)
+
+Se incorporó la funcionalidad Round-trip en la interfaz Gradio para evaluar la conservación del significado durante dos traducciones consecutivas.
+
+### Funcionamiento
+
+1. El usuario introduce un texto en el idioma de origen.
+2. Se traduce al idioma de destino.
+3. El resultado se traduce nuevamente al idioma original.
+4. Se muestran ambas traducciones para compararlas con el texto inicial.
+
+Esta funcionalidad utiliza NLLB, ya que permite trabajar con las 12 combinaciones de idiomas.
+
+### Pruebas realizadas
+
+**Prueba 1: Español → Coreano → Español**
+
+- Original: Hola, me gusta aprender nuevos idiomas.
+- Traducción: 안녕하세요, 저는 새로운 언어를 배우는 것을 좋아합니다.
+- Regreso: Hola, me gusta aprender un nuevo idioma.
+
+**Prueba 2: Japonés → Español → Japonés**
+
+- Original: こんにちは。私は学生です。
+- Traducción: Hola. Soy una estudiante.
+- Regreso: こんにちは. 私は学生です.
+
+### Resultados
+
+Las dos pruebas conservaron el significado general de los textos originales. Se observaron pequeñas variaciones léxicas y de puntuación, lo que demuestra que la traducción de regreso no necesariamente reproduce exactamente el texto inicial.
