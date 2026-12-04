@@ -37,3 +37,38 @@ La calidad lingüística todavía requiere una evaluación específica.
 - Interfaz CLI.
 - Interfaz Gradio.
 - Pruebas automatizadas.
+
+## Backend alternativo OPUS-MT
+
+Se implementó la clase OPUSMTTranslator utilizando modelos de Helsinki-NLP disponibles en Hugging Face.
+
+### Modelos configurados
+
+| Dirección | Modelo |
+|---|---|
+| Coreano → Español | Helsinki-NLP/opus-mt-ko-es |
+| Japonés → Español | Helsinki-NLP/opus-mt-ja-es |
+
+### Pruebas realizadas
+
+1. Carga del modelo coreano-español en GPU.
+2. Traducción individual coreano-español.
+3. Carga del modelo japonés-español en GPU.
+4. Traducción individual japonés-español.
+5. Validación de combinaciones no disponibles.
+6. Traducción por lotes de tres textos.
+
+### Resultados
+
+Los dos modelos generaron traducciones coherentes. También se comprobó que el motor rechaza las combinaciones que no tiene configuradas y que puede procesar varios textos en una misma llamada.
+
+### Limitaciones
+
+OPUS-MT tiene únicamente dos direcciones configuradas en esta implementación. Para las otras diez combinaciones se utiliza NLLB-200 como motor principal.
+
+### Pendientes
+
+- Integración del adaptador LoRA.
+- Interfaz CLI.
+- Interfaz Gradio.
+- Pruebas automatizadas de los motores.
