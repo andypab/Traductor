@@ -2,18 +2,21 @@
 import gradio as gr
 
 
-def translate_text(text, src, tgt, engine):
+
+def translate_text(text, src, tgt, engine, round_trip):
     if not text or not text.strip():
         return "Escribe un texto para traducir."
 
     if src == tgt:
         return "Selecciona dos idiomas diferentes."
 
+    if round_trip and engine != "NLLB":
+        return "La traducción de ida y vuelta requiere utilizar NLLB."
+
     try:
         if engine == "NLLB":
             from src.translator.nllb import NLLBTranslator
             translator = NLLBTranslator()
-
         else:
             from src.translator.opus_mt import OPUSMTTranslator
             translator = OPUSMTTranslator()
@@ -22,12 +25,25 @@ def translate_text(text, src, tgt, engine):
             text,
             src=src,
             tgt=tgt
-        )
+        )[0]
 
-        return result[0]
+        if not round_trip:
+            return result
+
+        recovered = translator.translate(
+            result,
+            src=tgt,
+            tgt=src
+        )[0]
+
+        return (
+            f"TRADUCCIÓN:\n{result}\n\n"
+            f"TRADUCCIÓN DE REGRESO:\n{recovered}"
+        )
 
     except Exception as error:
         return f"Error al traducir: {error}"
+
 
 
 def swap_languages(src, tgt):
@@ -64,6 +80,10 @@ with gr.Blocks(title="Traductor multilingüe") as demo:
         value="NLLB",
         label="Motor de traducción"
     )
+    round_trip = gr.Checkbox(
+    label="Activar traducción de ida y vuelta (Round-trip)",
+    value=False
+)
 
     text = gr.Textbox(
         lines=5,
@@ -79,10 +99,10 @@ with gr.Blocks(title="Traductor multilingüe") as demo:
     )
 
     translate_button.click(
-        fn=translate_text,
-        inputs=[text, src, tgt, engine],
-        outputs=output
-    )
+    fn=translate_text,
+    inputs=[text, src, tgt, engine, round_trip],
+    outputs=output
+)
 
 
 if __name__ == "__main__":
