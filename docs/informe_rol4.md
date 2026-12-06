@@ -1,4 +1,4 @@
-# Sección de Evaluación — Informe Final y Presentación (Rol 4)
+# Sección de Evaluación — Informe Final (Rol 4)
 
 *(Contenido correspondiente a la Sección 12 del Documento Rector: **Metodología de evaluación, resultados, errores y limitaciones**).*
 
@@ -140,17 +140,3 @@ Cada frase en español se traduce al idioma pivote (`es → {ko, ja, hi}`) y pos
 3. **Permisividad de LaBSE y sensibilidad al umbral:** los embeddings multilingües de LaBSE asignan similitudes altas (`> 0.85`) a paráfrasis cercanas incluso cuando cambian cifras clave (ej. `10.5` → `105`) o se omiten detalles, y en ocasiones castigan traducciones idiomáticas válidas (`"quedarse de piedra"` → `"sorprenderse mucho"`).
 4. **Cobertura parcial de OPUS-MT:** al no existir modelos públicos `es→ko`, `es→ja`, `es→hi` ni `hi→es` en Helsinki-NLP para este flujo, OPUS-MT solo pudo compararse en `ko→es` y `ja→es`.
 5. **Revisión humana y calibración manual:** el protocolo de evaluación humana (20 muestras en escala 1–5 con dos evaluadores) y la plantilla de calibración de 30 pares (`docs/protocolo_evaluacion_humana.md`) quedaron generados y listos en `reports/`, quedando su ejecución completa como validación complementaria / trabajo futuro.
-
----
-
-## 5. Guion breve para presentación y preguntas de defensa
-
-### Puntos clave para exponer (2 minutos)
-1. **Cómo medimos:** creamos 80 frases controladas en 10 categorías + 2,400 pares reales de `test.jsonl`. Medimos significado con **LaBSE**, coincidencia de caracteres con **chrF** (en vez de BLEU porque japonés y coreano no usan espacios) y 3 chequeos automáticos (alfabeto Unicode, números y no-copia).
-2. **Resultados:** NLLB conserva el significado en el **87.1%** de las pruebas (`0.907` base, `0.903` LoRA), superando ampliamente a OPUS-MT (`74.4%` en `ko/ja`). Sobre `test.jsonl`, **LoRA mejoró en 9 de 12 direcciones** (`30.44 → 30.63` chrF), un avance modesto porque NLLB ya conoce datos similares a OPUS.
-3. **Dónde falla:** en coloquialismos (`54.2%`), modismos literales (`75.0%`) y precisión numérica (`10.5 → 105` km, donde LaBSE no lo vio pero nuestro chequeo automático sí).
-
-### Respuestas rápidas para la defensa (Sección 13)
-- **¿Por qué LaBSE y chrF en lugar de solo BLEU?** BLEU compara n-gramas de palabras separadas por espacios; en japonés y coreano no hay espacios entre palabras y en español hay mucha flexión. `chrF` opera por caracteres y **LaBSE** mide significado semántico incluso cuando cambian las palabras.
-- **¿Qué no mide la evaluación de ida y vuelta?** No mide la naturalidad ni la cortesía en el idioma destino, puede ocultar errores que se cancelan y favorece paráfrasis aunque falte un número o un matiz cultural.
-- **¿Qué haríamos con más tiempo y recursos?** Ejecutar la evaluación humana con hablantes nativos de `ko`, `ja` e `hi`; entrenar LoRA con corpus de diálogo coloquial/modismos (no solo TED/Tatoeba) y mayor rango/épocas; y añadir penalizaciones explícitas en el decodificador o postprocesamiento para números y entidades.

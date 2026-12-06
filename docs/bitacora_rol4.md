@@ -121,5 +121,5 @@ python -m src.evaluation.report \
 - [x] `notebooks/04_evaluacion.ipynb` ejecutado en Colab con GPU Tesla T4.
 - [x] `resultados/roundtrip_base.csv`, `roundtrip_opus_mt.csv`, `roundtrip_finetuned.csv` y `direct_chrf_*.json` respaldados en Drive.
 - [x] `reports/tabla_comparativa.md`, `reports/comparativa_modelos.png`, `reports/sim_por_categoria_finetuned.png` guardados en el repositorio.
-- [x] `docs/informe_rol4.md` con análisis de errores por categoría/idioma, limitaciones y guion de defensa.
+- [x] `docs/informe_rol4.md` con metodología, resultados, análisis de errores por categoría/idioma y limitaciones.
 - [ ] Calibración manual de umbral (`reports/muestra_calibracion_30.csv`) y evaluación humana de 20 muestras (`docs/protocolo_evaluacion_humana.md`): diseñadas y listas como validación complementaria / trabajo futuro (según prioridad de recortes de la Sección 10).
