@@ -1,6 +1,11 @@
 
+from pathlib import Path
+
 import gradio as gr
 
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+ADAPTER_PATH = BASE_DIR / "models" / "adaptador_final"
 
 
 def translate_text(text, src, tgt, engine, round_trip):
@@ -10,13 +15,25 @@ def translate_text(text, src, tgt, engine, round_trip):
     if src == tgt:
         return "Selecciona dos idiomas diferentes."
 
-    if round_trip and engine != "NLLB":
+    if round_trip and engine == "OPUS-MT":
         return "La traducción de ida y vuelta requiere utilizar NLLB."
 
     try:
-        if engine == "NLLB":
+        if engine in ["NLLB", "NLLB + LoRA"]:
             from src.translator.nllb import NLLBTranslator
-            translator = NLLBTranslator()
+
+            adapter_path = None
+
+            if engine == "NLLB + LoRA":
+                if not ADAPTER_PATH.is_dir():
+                    return f"No se encontró el adaptador: {ADAPTER_PATH}"
+
+                adapter_path = str(ADAPTER_PATH)
+
+            translator = NLLBTranslator(
+                adapter_path=adapter_path
+            )
+
         else:
             from src.translator.opus_mt import OPUSMTTranslator
             translator = OPUSMTTranslator()
@@ -45,7 +62,6 @@ def translate_text(text, src, tgt, engine, round_trip):
         return f"Error al traducir: {error}"
 
 
-
 def swap_languages(src, tgt):
     return tgt, src
 
@@ -53,7 +69,9 @@ def swap_languages(src, tgt):
 with gr.Blocks(title="Traductor multilingüe") as demo:
 
     gr.Markdown("# Traductor multilingüe")
-    gr.Markdown("Traduce entre español, coreano, japonés e hindi.")
+    gr.Markdown(
+        "Traduce entre español, coreano, japonés e hindi."
+    )
 
     with gr.Row():
         src = gr.Dropdown(
@@ -76,14 +94,15 @@ with gr.Blocks(title="Traductor multilingüe") as demo:
     )
 
     engine = gr.Radio(
-        choices=["NLLB", "OPUS-MT"],
+        choices=["NLLB", "NLLB + LoRA", "OPUS-MT"],
         value="NLLB",
         label="Motor de traducción"
     )
+
     round_trip = gr.Checkbox(
-    label="Activar traducción de ida y vuelta (Round-trip)",
-    value=False
-)
+        label="Activar traducción de ida y vuelta (Round-trip)",
+        value=False
+    )
 
     text = gr.Textbox(
         lines=5,
@@ -91,7 +110,10 @@ with gr.Blocks(title="Traductor multilingüe") as demo:
         placeholder="Escribe aquí el texto..."
     )
 
-    translate_button = gr.Button("Traducir", variant="primary")
+    translate_button = gr.Button(
+        "Traducir",
+        variant="primary"
+    )
 
     output = gr.Textbox(
         lines=5,
@@ -99,10 +121,10 @@ with gr.Blocks(title="Traductor multilingüe") as demo:
     )
 
     translate_button.click(
-    fn=translate_text,
-    inputs=[text, src, tgt, engine, round_trip],
-    outputs=output
-)
+        fn=translate_text,
+        inputs=[text, src, tgt, engine, round_trip],
+        outputs=output
+    )
 
 
 if __name__ == "__main__":

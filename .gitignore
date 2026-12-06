@@ -12,3 +12,6 @@ data/processed/
 *.bak
 .DS_Store
 .ipynb_checkpoints/
+# Modelos entrenados y adaptadores LoRA
+models/
+app/gradio_app_backup.py
