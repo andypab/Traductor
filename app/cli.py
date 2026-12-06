@@ -1,5 +1,10 @@
 
 import argparse
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+ADAPTER_PATH = BASE_DIR / "models" / "adaptador_final"
 
 
 def main():
@@ -29,9 +34,9 @@ def main():
 
     parser.add_argument(
         "--engine",
-        choices=["nllb", "opus"],
+        choices=["nllb", "nllb-lora", "opus"],
         default="nllb",
-        help="Motor de traducción. Por defecto: nllb."
+        help="Motor: nllb, nllb-lora u opus."
     )
 
     args = parser.parse_args()
@@ -40,6 +45,19 @@ def main():
         if args.engine == "opus":
             from src.translator.opus_mt import OPUSMTTranslator
             translator = OPUSMTTranslator()
+
+        elif args.engine == "nllb-lora":
+            from src.translator.nllb import NLLBTranslator
+
+            if not ADAPTER_PATH.is_dir():
+                raise FileNotFoundError(
+                    f"No se encontró el adaptador LoRA: {ADAPTER_PATH}"
+                )
+
+            translator = NLLBTranslator(
+                adapter_path=str(ADAPTER_PATH)
+            )
+
         else:
             from src.translator.nllb import NLLBTranslator
             translator = NLLBTranslator()

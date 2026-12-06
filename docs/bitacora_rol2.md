@@ -169,3 +169,74 @@ Las pruebas se ejecutaron en Google Colab utilizando NLLB-200-600M.
 - No se detectaron traducciones vacías ni errores en las validaciones.
 
 El modelo se cargó una sola vez para realizar todas las pruebas.
+
+## Integración del adaptador LoRA
+
+Se integró el adaptador LoRA entrenado por el Rol 3 sobre el modelo base NLLB-200 distilled 600M.
+
+### Configuración
+
+- Modelo base: facebook/nllb-200-distilled-600M.
+- Adaptador: models/adaptador_final.
+- Biblioteca: PEFT.
+- Archivo de pesos: adapter_model.safetensors.
+
+Los archivos del adaptador se mantienen localmente y no se incluyen en Git debido a su tamaño.
+
+### Integración en Gradio
+
+Se agregó la opción NLLB + LoRA al selector de motores de la interfaz gráfica.
+
+La interfaz permite utilizar:
+- NLLB original.
+- NLLB con el adaptador LoRA.
+- OPUS-MT.
+
+### Integración en CLI
+
+Se agregó la opción `nllb-lora` al argumento `--engine`.
+
+Ejemplo:
+
+`python -m app.cli --src es --tgt ko --text "Hola, ¿cómo estás?" --engine nllb-lora`
+
+### Pruebas realizadas
+
+1. Carga del adaptador LoRA sobre NLLB.
+2. Traducción español → coreano utilizando LoRA.
+3. Ejecución del motor LoRA desde la interfaz Gradio.
+4. Ejecución del motor LoRA desde CLI.
+5. Ejecución de NLLB original desde CLI.
+6. Ejecución de OPUS-MT desde CLI.
+
+### Resultados
+
+El adaptador LoRA se cargó correctamente y generó traducciones. También se comprobó su integración en las interfaces gráfica y de línea de comandos.
+
+## Pruebas finales en entorno local
+
+Se ejecutó la prueba automatizada:
+
+`python -m unittest tests.test_12_combinaciones -v`
+
+### Resultados
+
+- Prueba automatizada: test_12_combinaciones.
+- Combinaciones verificadas: 12.
+- Resultado: OK.
+- Tiempo de ejecución: 95.483 segundos.
+- No se detectaron traducciones vacías ni errores en la validación de los alfabetos de destino.
+
+También se probaron individualmente los tres motores desde CLI:
+
+- NLLB: correcto.
+- NLLB + LoRA: correcto.
+- OPUS-MT: correcto.
+
+Las pruebas se realizaron en Windows con Python 3.11.9 y ejecución local mediante CPU.
+
+## Estado final de Rol 2
+
+Se completó la integración de los motores NLLB, NLLB + LoRA y OPUS-MT, así como las interfaces CLI y Gradio.
+
+Se realizaron pruebas de traducción individual, Round-trip y pruebas automatizadas de las 12 combinaciones de idiomas.

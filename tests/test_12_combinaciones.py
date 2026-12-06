@@ -16,7 +16,7 @@ class TestDoceCombinaciones(unittest.TestCase):
             "es": "Hola, me gusta aprender idiomas.",
             "ko": "안녕하세요. 저는 언어를 배우는 것을 좋아합니다.",
             "ja": "こんにちは。私は言語を学ぶのが好きです。",
-            "hi": "नमस्ते। मुझे भाषाएँ सीखना पसंद है。",
+            "hi": "नमस्ते। मुझे भाषाएँ सीखना पसंद है।",
         }
 
         cls.scripts = {
